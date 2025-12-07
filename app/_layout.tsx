@@ -1,8 +1,9 @@
+import useAuthBear from '@/store/auth.store';
+import * as Sentry from '@sentry/react-native';
 import { useFonts } from 'expo-font';
 import { SplashScreen, Stack } from "expo-router";
 import { useEffect } from 'react';
 import './globals.css';
-import * as Sentry from '@sentry/react-native';
 
 Sentry.init({
   dsn: 'https://e6301b511f9e177714c55192a7265639@o4510493689708544.ingest.us.sentry.io/4510493691084800',
@@ -24,6 +25,8 @@ Sentry.init({
 });
 
 export default Sentry.wrap(function RootLayout() {
+  const {isLoading, fetchAuthenticatedUser} = useAuthBear()
+
   const [fontsLoaded, error] = useFonts({
     "QuickSand-Bold": require('../assets/fonts/Quicksand-Bold.ttf'),
     "QuickSand-Medium": require('../assets/fonts/Quicksand-Medium.ttf'),
@@ -37,5 +40,11 @@ export default Sentry.wrap(function RootLayout() {
     if(error) throw error
     if(fontsLoaded) SplashScreen.hideAsync()
   }, [fontsLoaded, error])
+
+  useEffect(() => {
+    fetchAuthenticatedUser()
+  }, [])
+
+  if(!fontsLoaded || isLoading) return null
   return <Stack screenOptions={{headerShown: false}} />;
 });

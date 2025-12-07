@@ -1,10 +1,10 @@
 import CustomButton from '@/components/CustomButton'
 import CustomInput from '@/components/CustomInput'
 import { SignIn } from '@/lib/appwrite'
+import * as Sentry from "@sentry/react-native"
 import { Link, router } from 'expo-router'
 import React, { useState } from 'react'
 import { Alert, Text, View } from 'react-native'
-
 const signIn = () => {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [form, setForm] = useState({
@@ -23,6 +23,7 @@ const signIn = () => {
             router.replace('/')
         }catch(error: any){
             Alert.alert("Error", error.message)
+            Sentry.captureEvent(error) // Gửi lỗi lên trang Sentry để xem chi tiết lỗi
         }finally{
             setIsSubmitting(false)
         }
